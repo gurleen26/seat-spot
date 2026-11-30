@@ -45,6 +45,7 @@ import androidx.compose.runtime.getValue
 import com.example.seatspot.viewmodel.MyReservationsViewModel
 import com.example.seatspot.data.model.MyReservation
 import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.layout.ContentScale
 import com.example.seatspot.R
@@ -164,7 +165,9 @@ fun HomeScreen(
 
                 // LIBRARY OVERVIEW
                 // FIND YOUR FOCUS ZONE
+                Spacer(modifier = Modifier.height(8.dp))
                 FocusZoneBanner()
+
                 AiStudyAssistantCard(
                     onClick = onAiAssistantClick
                 )
@@ -331,7 +334,13 @@ private fun DashboardHeader(
                     center = Offset(size.width * 0.04f, size.height * 1.02f)
                 )
             }
-            .padding(start = 22.dp, end = 22.dp, top = 38.dp, bottom = 66.dp)
+            .padding(
+                start = 22.dp,
+                end = 22.dp,
+                top = 30.dp,
+                bottom = 36.dp
+            )
+
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -1204,22 +1213,90 @@ private fun formatReservationTime(value: String?): String {
     }
 }
 
-
 @Composable
-private fun FocusZoneBanner() {
-    Image(
-        painter = painterResource(
-            id = R.drawable.focus_zone_banner
-        ),
-        contentDescription = "Find Your Focus Zone",
+fun FocusZoneBanner() {
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxWidth()
-            .height(330.dp).padding(top=12.dp)
-            .clip(RoundedCornerShape(24.dp)),
-        contentScale = ContentScale.Crop
-    )
-}
+            .aspectRatio(16f / 9f)
+            .clip(RoundedCornerShape(28.dp))
+    ) {
+        // Read the constraints once, here, where the scope is directly available
+        val bannerWidth = maxWidth
+        val bannerHeight = maxHeight
 
+        val titleSize = (bannerWidth.value * 0.075f).sp
+        val bodySize = (bannerWidth.value * 0.037f).sp
+
+        // 1. Background photo (scaled slightly to push the baked-in border outside the clip)
+        Image(
+            painter = painterResource(id = R.drawable.focus_zone_bg),
+            contentDescription = "Library study area",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .matchParentSize()
+                .graphicsLayer {
+                    scaleX = 1.06f
+                    scaleY = 1.06f
+                }
+        )
+
+        // 2. Navy scrim on the left for text contrast
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .background(
+                    Brush.horizontalGradient(
+                        0.00f to Color(0xFF14285F).copy(alpha = 0.90f),
+                        0.45f to Color(0xFF14285F).copy(alpha = 0.60f),
+                        0.75f to Color.Transparent
+                    )
+                )
+        )
+
+        // 3. Real text
+        Column(
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .padding(start = bannerWidth * 0.07f, bottom = bannerHeight * 0.08f)
+                .fillMaxWidth(0.55f)
+        ) {
+            Text(
+                text = "Find Your",
+                color = Color.White,
+                fontSize = titleSize,
+                fontWeight = FontWeight.ExtraBold,
+                lineHeight = titleSize * 1.08f
+            )
+            Text(
+                text = "Focus Zone",
+                color = Mint,
+                fontSize = titleSize,
+                fontWeight = FontWeight.ExtraBold,
+                lineHeight = titleSize * 1.08f
+            )
+
+            Spacer(modifier = Modifier.height(bannerHeight * 0.05f))
+
+            Box(
+                modifier = Modifier
+                    .width(bannerWidth * 0.10f)
+                    .height(3.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(Mint)
+            )
+
+            Spacer(modifier = Modifier.height(bannerHeight * 0.05f))
+
+            Text(
+                text = "Your space to learn, focus and achieve more.",
+                color = Color.White.copy(alpha = 0.92f),
+                fontSize = bodySize,
+                lineHeight = bodySize * 1.35f
+            )
+        }
+    }
+}
 
 @Composable
 private fun AiStudyAssistantCard(
