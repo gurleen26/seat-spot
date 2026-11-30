@@ -1,5 +1,7 @@
 package com.example.seatspot.data.model
 
+import com.google.firebase.firestore.PropertyName
+
 data class ComputerStation(
     val computerId: String = "",
     val computerNumber: Int = 0,
@@ -13,6 +15,8 @@ data class ComputerStation(
     val operatingSystem: String = "",
     val specifications: String = "",
 
-    // Whether this computer can be booked
-    val isActive: Boolean = true
+    // Map Kotlin property "active" to Firestore field "isActive"
+    @get:PropertyName("isActive")
+    @set:PropertyName("isActive")
+    var active: Boolean = true
 )

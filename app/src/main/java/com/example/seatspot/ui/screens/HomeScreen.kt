@@ -16,7 +16,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,7 +39,6 @@ import com.example.seatspot.data.model.Library
 import com.example.seatspot.data.repository.FirestoreRepository
 import com.google.firebase.auth.FirebaseAuth
 import java.util.Calendar
-import kotlinx.coroutines.launch
 import com.example.seatspot.ui.components.SeatSpotBottomBar
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -69,7 +67,8 @@ fun HomeScreen(
     onProfileClick: () -> Unit,
     onDiscussionRoomsClick: () -> Unit,
     reservationsViewModel: MyReservationsViewModel,
-    onAiAssistantClick: () -> Unit
+    onAiAssistantClick: () -> Unit,
+    onLibraryOverviewClick: () -> Unit
 ){
     val reservationsUiState by reservationsViewModel.uiState.collectAsState()
 
@@ -135,8 +134,6 @@ fun HomeScreen(
     }
 
     val scrollState = rememberScrollState()
-    val scope = rememberCoroutineScope()
-    val overviewTop = remember { mutableStateOf(0) }
 
     Column(
         modifier = Modifier
@@ -153,7 +150,8 @@ fun HomeScreen(
             DashboardHeader(
                 greeting = greeting,
                 userName = userName,
-                initials = initials.ifEmpty { "S" }
+                initials = initials.ifEmpty { "S" },
+                onProfileClick = onProfileClick
             )
 
             // CONTENT THAT OVERLAPS THE HEADER
@@ -267,13 +265,7 @@ fun HomeScreen(
                             tileColor = SoftIndigo,
                             iconColor = DeepIndigo,
                             modifier = Modifier.weight(1f),
-                            onClick = {
-                                scope.launch {
-                                    scrollState.animateScrollTo(
-                                        (overviewTop.value - 24).coerceAtLeast(0)
-                                    )
-                                }
-                            }
+                            onClick = onLibraryOverviewClick
                         )
                     }
 
@@ -315,7 +307,8 @@ fun HomeScreen(
 private fun DashboardHeader(
     greeting: String,
     userName: String,
-    initials: String
+    initials: String,
+    onProfileClick: () -> Unit
 ) {
     Box(
         modifier = Modifier
@@ -380,7 +373,10 @@ private fun DashboardHeader(
                     .size(52.dp)
                     .clip(CircleShape)
                     .background(Mint)
-                    .border(2.dp, Color.White.copy(alpha = 0.55f), CircleShape),
+                    .border(2.dp, Color.White.copy(alpha = 0.55f), CircleShape)
+                    .clickable {
+                        onProfileClick()
+                    },
                 contentAlignment = Alignment.Center
             ) {
                 Text(

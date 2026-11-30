@@ -95,6 +95,12 @@ fun SeatMapScreen(
     ) -> Unit,
     onTabClick: (String) -> Unit
 ) {
+    LaunchedEffect(Unit) {
+        android.util.Log.e(
+            "SeatSpotTest",
+            "SeatMapScreen is running!"
+        )
+    }
     // Reservation date and time
     var selectedDateMillis by remember { mutableStateOf<Long?>(null) }
 
@@ -1377,7 +1383,7 @@ fun SeatMapScreen(
 
 
             // GROUND FLOOR SEAT SELECTION
-            if (showSeats || showComputers) {
+            if (showSeats) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1487,6 +1493,7 @@ fun SeatMapScreen(
             // FIRST FLOOR COMPUTER SELECTION
 
             else if (showComputers) {
+
                 Text(
                     text = selectedComputer?.let {
                         "Selected computer: PC ${it.computerNumber}"
@@ -1955,13 +1962,11 @@ fun SeatMapScreen(
                     TextButton(
                         onClick = {
                             if (choosingStartTime) {
-                                resetLocationSelection()
                                 startHour = timePickerState.hour
                                 startMinute = timePickerState.minute
                                 hasSelectedStartTime = true
                                 hasSelectedEndTime = false
                             } else {
-                                resetLocationSelection()
                                 endHour = timePickerState.hour
                                 endMinute = timePickerState.minute
                                 hasSelectedEndTime = true
@@ -2080,21 +2085,21 @@ private fun ComputerCard(
     onClick: () -> Unit
 ) {
     val computerColor = when {
-        !computer.isActive -> InactiveColor
+        !computer.active -> InactiveColor
         isReserved -> ReservedColor
         isSelected -> SelectedColor
         else -> AvailableColor
     }
 
     val status = when {
-        !computer.isActive -> "Inactive"
+        !computer.active -> "Inactive"
         isReserved -> "Reserved"
         isSelected -> "Selected"
         else -> "Available"
     }
 
     val statusColor = when {
-        !computer.isActive -> Color(0xFF6B7280)
+        !computer.active -> Color(0xFF6B7280)
         isReserved -> Color(0xFFCC4242)
         isSelected -> PrimaryBlue
         else -> Color(0xFF16845D)
@@ -2105,7 +2110,7 @@ private fun ComputerCard(
             .fillMaxWidth()
             .height(88.dp)
             .clickable(
-                enabled = computer.isActive && !isReserved,
+                enabled = computer.active && !isReserved,
                 onClick = onClick
             ),
         shape = RoundedCornerShape(16.dp),
@@ -2117,7 +2122,7 @@ private fun ComputerCard(
             color = when {
                 isSelected -> PrimaryBlue
                 isReserved -> Color(0xFFF3B5B5)
-                !computer.isActive -> Color(0xFFD1D5DB)
+                !computer.active -> Color(0xFFD1D5DB)
                 else -> Color(0xFFB9E5C9)
             }
         )

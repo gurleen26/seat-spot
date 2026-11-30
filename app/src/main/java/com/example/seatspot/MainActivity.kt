@@ -9,6 +9,7 @@ import com.example.seatspot.navigation.SeatSpotNavigation
 import com.example.seatspot.network.SeatSpotApi
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
+import com.example.seatspot.ui.theme.SeatSpotTheme
 
 class MainActivity : ComponentActivity() {
 
@@ -18,7 +19,9 @@ class MainActivity : ComponentActivity() {
         FirebaseApp.initializeApp(this)
 
         setContent {
-            SeatSpotNavigation()
+            SeatSpotTheme {
+                SeatSpotNavigation()
+            }
         }
     }
 }

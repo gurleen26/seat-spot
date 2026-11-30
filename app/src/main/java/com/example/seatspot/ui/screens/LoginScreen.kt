@@ -3,6 +3,7 @@ package com.example.seatspot.ui.screens
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -28,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.seatspot.data.repository.AuthRepository
@@ -38,6 +38,23 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import com.example.seatspot.data.GoogleSignInHelper
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import com.google.firebase.auth.FirebaseAuth
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 
 @Composable
 fun LoginScreen(
@@ -48,6 +65,13 @@ fun LoginScreen(
     var password by rememberSaveable { mutableStateOf("") }
     var errorMessage by rememberSaveable { mutableStateOf<String?>(null) }
     var isLoading by rememberSaveable { mutableStateOf(false) }
+    var passwordVisible by rememberSaveable {
+        mutableStateOf(false)
+    }
+    var isResettingPassword by rememberSaveable {
+        mutableStateOf(false)
+    }
+    var infoMessage by rememberSaveable { mutableStateOf<String?>(null) }
 
     val authRepository = AuthRepository()
 
@@ -57,17 +81,45 @@ fun LoginScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
             .padding(24.dp),
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
+
+        // SeatSpot Logo
+        Box(
+            modifier = Modifier
+                .size(88.dp)
+                .shadow(8.dp, CircleShape)
+                .background(
+                    color = Color.White,
+                    shape = CircleShape
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.ic_seat_logo),
+                contentDescription = "SeatSpot logo",
+                modifier = Modifier.size(58.dp)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
         Text(
-            text = "Welcome Back",
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold
-        )
+                text = "Welcome Back",
+                fontSize = 30.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground
+            )
 
         Spacer(modifier = Modifier.height(8.dp))
-        Text(text = "Log in to find your study seat.")
+        Text(
+            text = "Log in to find your study seat.",
+            fontSize = 16.sp,
+            color = Color(0xFF64748B),
+            fontWeight = FontWeight.Normal
+        )
 
         Spacer(modifier = Modifier.height(24.dp))
 
@@ -76,10 +128,17 @@ fun LoginScreen(
             onValueChange = {
                 email = it
                 errorMessage = null
+                infoMessage = null
             },
             label = { Text("Email") },
             singleLine = true,
             enabled = !isLoading,
+            colors = OutlinedTextFieldDefaults.colors(
+                unfocusedBorderColor = Color(0xFFCBD5E1),
+                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                unfocusedContainerColor = Color.White,
+                focusedContainerColor = Color.White
+            ),
             modifier = Modifier.fillMaxWidth()
         )
 
@@ -90,13 +149,86 @@ fun LoginScreen(
             onValueChange = {
                 password = it
                 errorMessage = null
+                infoMessage = null
             },
             label = { Text("Password") },
             singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
             enabled = !isLoading,
+            visualTransformation = if (passwordVisible) {
+                VisualTransformation.None
+            } else {
+                PasswordVisualTransformation()
+            },
+            trailingIcon = {
+                IconButton(onClick = {
+                    passwordVisible = !passwordVisible
+                }) {
+                    Icon(
+                        imageVector = if (passwordVisible) {
+                            Icons.Default.VisibilityOff
+                        } else {
+                            Icons.Default.Visibility
+                        },
+                        contentDescription = if (passwordVisible) {
+                            "Hide password"
+                        } else {
+                            "Show password"
+                        }
+                    )
+                }
+            },
+            colors = OutlinedTextFieldDefaults.colors(
+                unfocusedBorderColor = Color(0xFFCBD5E1),
+                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                unfocusedContainerColor = Color.White,
+                focusedContainerColor = Color.White
+            ),
             modifier = Modifier.fillMaxWidth()
         )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End
+        ) {
+            TextButton(
+                onClick = {
+                    errorMessage = null
+                    infoMessage = null
+
+                    val cleanEmail = email.trim()
+
+                    if (!android.util.Patterns.EMAIL_ADDRESS
+                            .matcher(cleanEmail).matches()
+                    ) {
+                        errorMessage = "Please enter a valid email address first."
+                    } else {
+                        isResettingPassword = true
+
+                        FirebaseAuth.getInstance()
+                            .sendPasswordResetEmail(cleanEmail)
+                            .addOnSuccessListener {
+                                infoMessage = "Password reset email sent. Please check your inbox."
+                                isResettingPassword = false
+                            }
+                            .addOnFailureListener {
+                                errorMessage = "Unable to send reset email. Please try again."
+                                isResettingPassword = false
+                            }
+                    }
+                },
+                enabled = !isLoading && !isResettingPassword
+            ) {
+                Text(if (isResettingPassword) "Sending..." else "Forgot Password?")
+            }
+        }
+
+        infoMessage?.let {
+            Text(
+                text = it,
+                color = MaterialTheme.colorScheme.primary,
+                fontSize = 13.sp
+            )
+        }
 
         Spacer(modifier = Modifier.height(12.dp))
 
@@ -136,7 +268,7 @@ fun LoginScreen(
                             if (success) {
                                 onLoginClick()
                             } else {
-                                    errorMessage = getFriendlyLoginError(error)
+                                errorMessage = getFriendlyLoginError(error)
                             }
                         }
                     }
@@ -145,13 +277,21 @@ fun LoginScreen(
             enabled = !isLoading,
             modifier = Modifier.fillMaxWidth()
         ) {
-            if (isLoading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.height(20.dp),
-                    strokeWidth = 2.dp
-                )
-            } else {
-                Text("Log In")
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(24.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                if (isLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(19.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.onPrimary
+                    )
+                } else {
+                    Text("Log In")
+                }
             }
         }
         Spacer(modifier = Modifier.height(12.dp))
@@ -167,14 +307,6 @@ fun LoginScreen(
 
                         onLoginClick()
                     }
-//                    catch (e: Exception) {
-//                        errorMessage = when {
-//                            e.message?.contains("cancel", ignoreCase = true) == true ->
-//                                "Google sign-in was cancelled."
-//                            else ->
-//                                "Google sign-in failed. Please try again."
-//                        }
-//                    }
                     catch (e: Exception) {
                         android.util.Log.e(
                             "SeatSpotGoogle",
@@ -182,13 +314,20 @@ fun LoginScreen(
                             e
                         )
 
-                        errorMessage = "${e::class.simpleName}: ${e.message}"
+                        errorMessage = when {
+                            e.message?.contains("cancel", ignoreCase = true) == true ->
+                                "Google sign-in was cancelled."
+
+                            else ->
+                                "Google sign-in failed. Please try again."
+                        }
                     }finally {
                         isLoading = false
                     }
                 }
             },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            enabled = !isLoading
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,

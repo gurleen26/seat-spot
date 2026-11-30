@@ -47,6 +47,8 @@ import com.example.seatspot.ui.components.AiChatSheet
 import com.example.seatspot.data.model.AiOption
 import com.example.seatspot.data.model.AiProposal
 import com.example.seatspot.ui.screens.DeleteAccountScreen
+import com.example.seatspot.ui.screens.LibraryOverviewScreen
+import com.example.seatspot.ui.screens.StudyResourcesScreen
 
 @Composable
 fun SeatSpotNavigation() {
@@ -148,9 +150,39 @@ fun SeatSpotNavigation() {
                 onAiAssistantClick = {
                     navController.navigate("ai_assistant")
                 },
+                onLibraryOverviewClick = {
+                    navController.navigate("library_overview")
+                },
                 reservationsViewModel = reservationsViewModel
             )
         }
+
+
+        composable("library_overview") {
+            LibraryOverviewScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+                onExploreSeatsClick = {
+                    navController.navigate("seatmap")
+                },
+                onDiscussionRoomsClick = {
+                    navController.navigate("discussion_rooms")
+                },
+                onStudyResourcesClick = {
+                    navController.navigate("study_resources")
+                }
+            )
+        }
+
+        composable("study_resources") {
+            StudyResourcesScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
 
         composable("ai_assistant") {
             AiChatSheet(
