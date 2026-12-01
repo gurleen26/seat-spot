@@ -67,6 +67,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.heightIn
 
 private val PrimaryBlue = Color(0xFF2447A8)
 private val BackgroundColor = Color(0xFFF3F6FC)
@@ -804,10 +807,11 @@ fun SeatMapScreen(
 
         Column(
             modifier = Modifier
-                .weight(1f)
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(top = 16.dp)
+                .padding(bottom = 16.dp)
         ) {
 
             // RESERVATION DATE AND TIME SELECTION
@@ -1124,7 +1128,12 @@ fun SeatMapScreen(
                 ),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(
+                        min = 180.dp,
+                        max = 420.dp
+                    )
             ) {
                 when {
                     !validSession -> {
